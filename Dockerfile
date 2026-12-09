@@ -11,8 +11,11 @@ ENV VITE_API_URL=${VITE_API_URL} \
     VITE_API_TIMEOUT_MS=${VITE_API_TIMEOUT_MS}
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:alpine AS prod
+FROM nginxinc/nginx-unprivileged:1.29-alpine AS prod
+USER root
+RUN apk upgrade --no-cache
 COPY --from=builder --chown=101:101 /app/dist /usr/share/nginx/html
 COPY --chown=101:101 nginx.conf /etc/nginx/conf.d/default.conf
 USER 101
 EXPOSE 8080
+HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD ["wget", "-q", "--spider", "http://127.0.0.1:8080/"]
